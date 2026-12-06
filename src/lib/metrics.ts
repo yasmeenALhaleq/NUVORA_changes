@@ -48,7 +48,7 @@ export function compute(data: AppData, days: number) {
     byProduct.set(it.product_id, r)
   }
   const nameOf = new Map(data.products.map((p) => [p.id, p.name]))
-  const top = [...byProduct].map(([id, v]) => ({ id, name: nameOf.get(id) ?? 'Deleted product', ...v })).sort((a, b) => b.revenue - a.revenue)
+  const top = [...byProduct].map(([id, v]) => ({ id, name: nameOf.get(id) ?? null, ...v })).sort((a, b) => b.revenue - a.revenue)
 
   const trafficIn = data.traffic.filter((t) => t.day >= dayKey(curStart))
   const funnel = {

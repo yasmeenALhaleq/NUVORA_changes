@@ -15,3 +15,13 @@ New and changed files for the NUVORA web app + PWA, to be copied into the projec
 ## Backend
 Neon Auth (sign-in) + Neon Data API with Row Level Security. No secrets in the repo: the two URLs in `src/lib/neon.ts` are public endpoints.
 After publishing, add the published site URL as a trusted domain in Neon Auth (Neon Console, Auth settings).
+
+## Update 2: forgot password, Arabic (RTL), horizontal logo, logo guide
+- **Forgot password**: `src/components/AuthScreen.tsx` (request link, "check your email", set new password, expired-link state). Uses Neon Auth `requestPasswordReset` / `resetPassword`. The emailed link returns to the site root with `?reset=1&token=...`, handled in `src/App.tsx`.
+- **Arabic + English**: `src/lib/i18n.tsx` (provider, `t()`, `tv()`), `src/lib/ar.ts` (all Arabic strings), `src/components/LangSwitch.tsx`. Language is saved in the browser; the page switches to RTL (`dir="rtl"`) and uses logical Tailwind classes (`start/end`, `ps/pe`).
+- `src/lib/format.ts`: numbers keep Western digits, dates and currency (JOD shown as د.أ) follow the language.
+- Arabic font: Noto Sans Arabic added in `index.html` and `src/index.css`.
+- Changed files: `index.html`, `src/App.tsx`, `src/index.css`, `src/components/{AuthScreen,Shell,ui,charts}.tsx`, `src/lib/{format,metrics}.ts`.
+- New files: `src/components/LangSwitch.tsx`, `src/lib/i18n.tsx`, `src/lib/ar.ts`.
+- **Brand**: `brand/lockup/svg` + `brand/lockup/png` (horizontal logo: on dark, on light, mono white, mono black) and `brand/NUVORA-logo-guide.pdf` (Arabic usage guide).
+- Neon note: password-reset emails go out through Neon's shared email sender (English template). The site URL must stay in Neon Auth trusted domains.

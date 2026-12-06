@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { shortDate } from '../lib/format'
+import { useI18n } from '../lib/i18n'
 
 export function LineChart({ cur, prev, labels, fmt }: { cur: number[]; prev: number[]; labels: string[]; fmt: (n: number) => string }) {
+  const { t } = useI18n()
   const [hover, setHover] = useState<number | null>(null)
   const W = 640, H = 220, pl = 8, pr = 8, pt = 12, pb = 24
   const max = Math.max(1, ...cur, ...prev) * 1.1
@@ -11,8 +13,8 @@ export function LineChart({ cur, prev, labels, fmt }: { cur: number[]; prev: num
   const area = `${path(cur)}L${x(cur.length - 1)} ${H - pb}L${x(0)} ${H - pb}Z`
   const ticks = [0, 0.5, 1].map((t) => t * max / 1.1)
   return (
-    <div className="relative">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Revenue over time" onMouseLeave={() => setHover(null)}
+    <div className="relative" dir="ltr">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={t('Revenue over time')} onMouseLeave={() => setHover(null)}
         onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); const i = Math.round(((e.clientX - r.left) / r.width * W - pl) / ((W - pl - pr) / Math.max(1, cur.length - 1))); setHover(Math.min(cur.length - 1, Math.max(0, i))) }}>
         <defs><linearGradient id="lg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="var(--c-violet)" stopOpacity=".28" /><stop offset="1" stopColor="var(--c-violet)" stopOpacity="0" /></linearGradient></defs>
         {ticks.map((t) => <line key={t} x1={pl} x2={W - pr} y1={y(t)} y2={y(t)} stroke="var(--c-line)" strokeDasharray="3 5" />)}
@@ -27,7 +29,7 @@ export function LineChart({ cur, prev, labels, fmt }: { cur: number[]; prev: num
         <div className="pointer-events-none absolute top-1 rounded-lg border border-line bg-elev px-3 py-2 text-xs shadow-lg" style={{ left: `clamp(0px, calc(${(x(hover) / W) * 100}% - 60px), calc(100% - 130px))` }}>
           <div className="text-tx2">{shortDate(labels[hover])}</div>
           <div className="tnum font-semibold text-tx">{fmt(cur[hover])}</div>
-          <div className="tnum text-mute">prev {fmt(prev[hover] ?? 0)}</div>
+          <div className="tnum text-mute">{t('prev')} {fmt(prev[hover] ?? 0)}</div>
         </div>
       )}
     </div>
@@ -37,12 +39,13 @@ export function LineChart({ cur, prev, labels, fmt }: { cur: number[]; prev: num
 export const PALETTE = ['var(--c-violet)', 'var(--c-info)', 'var(--c-ok)', 'var(--c-warn)', 'var(--c-bad)', 'var(--c-neutral)']
 
 export function Donut({ data, center }: { data: { name: string; value: number }[]; center: string }) {
+  const { t, tv } = useI18n()
   const total = data.reduce((s, d) => s + d.value, 0) || 1
   const R = 52, C = 2 * Math.PI * R
   let off = 0
   return (
     <div className="flex flex-wrap items-center gap-6">
-      <svg viewBox="0 0 140 140" className="h-36 w-36 shrink-0 -rotate-90" role="img" aria-label="Share by channel">
+      <svg viewBox="0 0 140 140" className="h-36 w-36 shrink-0 -rotate-90" role="img" aria-label={t('Share by channel')}>
         <circle cx="70" cy="70" r={R} fill="none" stroke="var(--c-elev)" strokeWidth="16" />
         {data.map((d, i) => { const len = (d.value / total) * C; const el = <circle key={d.name} cx="70" cy="70" r={R} fill="none" stroke={PALETTE[i % PALETTE.length]} strokeWidth="16" strokeDasharray={`${Math.max(0, len - 2)} ${C}`} strokeDashoffset={-off} />; off += len; return el })}
         <text transform="rotate(90 70 70)" x="70" y="75" textAnchor="middle" fontSize="15" fontWeight="600" fill="var(--c-tx)">{center}</text>
@@ -50,7 +53,7 @@ export function Donut({ data, center }: { data: { name: string; value: number }[
       <ul className="min-w-[140px] flex-1 space-y-2">
         {data.map((d, i) => (
           <li key={d.name} className="flex items-center justify-between gap-3 text-sm">
-            <span className="flex items-center gap-2 text-tx2"><i className="h-2.5 w-2.5 rounded-sm" style={{ background: PALETTE[i % PALETTE.length] }} />{d.name}</span>
+            <span className="flex items-center gap-2 text-tx2"><i className="h-2.5 w-2.5 rounded-sm" style={{ background: PALETTE[i % PALETTE.length] }} />{tv(d.name)}</span>
             <span className="tnum font-medium">{((d.value / total) * 100).toFixed(0)}%</span>
           </li>
         ))}
@@ -60,12 +63,13 @@ export function Donut({ data, center }: { data: { name: string; value: number }[
 }
 
 export function BarList({ rows, fmt }: { rows: { name: string; value: number }[]; fmt: (n: number) => string }) {
+  const { tv } = useI18n()
   const max = Math.max(1, ...rows.map((r) => r.value))
   return (
     <ul className="space-y-3">
       {rows.map((r) => (
         <li key={r.name}>
-          <div className="mb-1 flex justify-between text-sm"><span className="text-tx2">{r.name}</span><span className="tnum font-medium">{fmt(r.value)}</span></div>
+          <div className="mb-1 flex justify-between text-sm"><span className="text-tx2">{tv(r.name)}</span><span className="tnum font-medium">{fmt(r.value)}</span></div>
           <div className="h-2 rounded-full bg-elev"><div className="h-2 rounded-full bg-violet" style={{ width: `${(r.value / max) * 100}%` }} /></div>
         </li>
       ))}

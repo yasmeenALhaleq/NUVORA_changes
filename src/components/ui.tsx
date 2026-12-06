@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes } from 'react'
 import { Icon } from './Icon'
+import { useI18n } from '../lib/i18n'
 
 export const Card = ({ children, className = '' }: { children: ReactNode; className?: string }) => (
   <section className={`rounded-2xl border border-line bg-card p-5 ${className}`}>{children}</section>
@@ -40,6 +41,7 @@ export const Input = (p: InputHTMLAttributes<HTMLInputElement>) => <input {...p}
 export const Select = (p: SelectHTMLAttributes<HTMLSelectElement>) => <select {...p} className={`${inputCls} ${p.className ?? ''}`} />
 
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const { t } = useI18n()
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', k)
@@ -50,7 +52,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
       <div role="dialog" aria-modal="true" aria-label={title} className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border border-line bg-card p-6 sm:max-w-md sm:rounded-2xl">
         <div className="mb-5 flex items-center justify-between">
           <h3 className="text-base font-semibold">{title}</h3>
-          <IconButton icon="x" label="Close" onClick={onClose} />
+          <IconButton icon="x" label={t('Close')} onClick={onClose} />
         </div>
         {children}
       </div>
