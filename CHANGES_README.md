@@ -25,3 +25,6 @@ After publishing, add the published site URL as a trusted domain in Neon Auth (N
 - New files: `src/components/LangSwitch.tsx`, `src/lib/i18n.tsx`, `src/lib/ar.ts`.
 - **Brand**: `brand/lockup/svg` + `brand/lockup/png` (horizontal logo: on dark, on light, mono white, mono black) and `brand/NUVORA-logo-guide.pdf` (Arabic usage guide).
 - Neon note: password-reset emails go out through Neon's shared email sender (English template). The site URL must stay in Neon Auth trusted domains.
+
+## Update 3: Arabic translation of the four pages
+- `src/pages/{Dashboard,Analytics,Products,Expenses}.tsx` now use `useI18n()` (`t()` / `tv()`) for all labels, chips, confirmations and chart names, so the pages switch fully between English and Arabic (RTL). Previous commit only had the Arabic wiring in the shell, auth and shared components.
