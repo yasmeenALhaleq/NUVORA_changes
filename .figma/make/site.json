@@ -1,0 +1,18 @@
+{
+  "title": "NUVORA \u2014 Business intelligence for your shop",
+  "description": "See revenue, profit, products and expenses in one place. NUVORA turns your shop's numbers into a calm, clear dashboard.",
+  "language": "en",
+  "robots": {
+    "index": false
+  },
+  "icons": {
+    "icon": "/favicon.png"
+  },
+  "openGraph": {
+    "image": "/.figma/make/social-image.png"
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
