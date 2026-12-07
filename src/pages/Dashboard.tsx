@@ -101,7 +101,8 @@ export default function Dashboard() {
 function GoalModal({ onClose }: { onClose: () => void }) {
   const { data, reload, cur } = useApp()
   const { t, tv } = useI18n()
-  const now = new Date()\n  const month = dayKey(new Date(now.getFullYear(), now.getMonth(), 1))
+  const now = new Date()
+  const month = dayKey(new Date(now.getFullYear(), now.getMonth(), 1))
   const g = data.goals.find((x) => x.month === month)
   const [rev, setRev] = useState(String(g?.revenue_target ?? ''))
   const [bud, setBud] = useState(String(g?.expense_budget ?? ''))
