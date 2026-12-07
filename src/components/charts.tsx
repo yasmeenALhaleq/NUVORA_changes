@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { shortDate } from '../lib/format'
+import { shortDay } from '../lib/format'
 import { useI18n } from '../lib/i18n'
 
 export function LineChart({ cur, prev, labels, fmt }: { cur: number[]; prev: number[]; labels: string[]; fmt: (n: number) => string }) {
@@ -22,12 +22,12 @@ export function LineChart({ cur, prev, labels, fmt }: { cur: number[]; prev: num
         <path d={area} fill="url(#lg)" />
         <path d={path(cur)} fill="none" stroke="var(--c-violet)" strokeWidth="2.2" strokeLinejoin="round" />
         {hover !== null && <><line x1={x(hover)} x2={x(hover)} y1={pt} y2={H - pb} stroke="var(--c-line)" /><circle cx={x(hover)} cy={y(cur[hover])} r="4" fill="var(--c-violet)" stroke="var(--c-card)" strokeWidth="2" /></>}
-        <text x={pl} y={H - 6} fontSize="11" fill="var(--c-mute)">{shortDate(labels[0])}</text>
-        <text x={W - pr} y={H - 6} fontSize="11" fill="var(--c-mute)" textAnchor="end">{shortDate(labels[labels.length - 1])}</text>
+        <text x={pl} y={H - 6} fontSize="11" fill="var(--c-mute)">{shortDay(labels[0])}</text>
+        <text x={W - pr} y={H - 6} fontSize="11" fill="var(--c-mute)" textAnchor="end">{shortDay(labels[labels.length - 1])}</text>
       </svg>
       {hover !== null && (
         <div className="pointer-events-none absolute top-1 rounded-lg border border-line bg-elev px-3 py-2 text-xs shadow-lg" style={{ left: `clamp(0px, calc(${(x(hover) / W) * 100}% - 60px), calc(100% - 130px))` }}>
-          <div className="text-tx2">{shortDate(labels[hover])}</div>
+          <div className="text-tx2">{shortDay(labels[hover])}</div>
           <div className="tnum font-semibold text-tx">{fmt(cur[hover])}</div>
           <div className="tnum text-mute">{t('prev')} {fmt(prev[hover] ?? 0)}</div>
         </div>
