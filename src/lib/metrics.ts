@@ -32,7 +32,7 @@ export function compute(data: AppData, days: number) {
     for (const o of os) { const i = idx.get(dayKey(new Date(o.ordered_at))); if (i !== undefined) arr[i] += o.total }
     return arr
   }
-  const labels = Array.from({ length: days }, (_, i) => addDays(curStart, i).toISOString())
+  const labels = Array.from({ length: days }, (_, i) => dayKey(addDays(curStart, i)))
 
   const group = (key: 'channel' | 'region' | 'device') => {
     const m = new Map<string, number>()
@@ -50,7 +50,7 @@ export function compute(data: AppData, days: number) {
   const nameOf = new Map(data.products.map((p) => [p.id, p.name]))
   const top = [...byProduct].map(([id, v]) => ({ id, name: nameOf.get(id) ?? null, ...v })).sort((a, b) => b.revenue - a.revenue)
 
-  const trafficIn = data.traffic.filter((t) => t.day >= dayKey(curStart))
+  const trafficIn = data.traffic.filter((t) => t.day >= dayKey(curStart) && t.day < dayKey(end))
   const funnel = {
     visitors: trafficIn.reduce((s, t) => s + t.visitors, 0),
     views: trafficIn.reduce((s, t) => s + t.product_views, 0),
@@ -60,7 +60,7 @@ export function compute(data: AppData, days: number) {
   }
   const monthKey = dayKey(new Date(today.getFullYear(), today.getMonth(), 1))
   const goal = data.goals.find((g) => g.month === monthKey)
-  const monthRevenue = orders.filter((o) => new Date(o.ordered_at) >= new Date(today.getFullYear(), today.getMonth(), 1)).reduce((s, o) => s + o.total, 0)
+  const monthStart = new Date(today.getFullYear(), today.getMonth(), 1)\n  const monthRevenue = orders.filter((o) => inRange(o.ordered_at, monthStart, end)).reduce((s, o) => s + o.total, 0)
 
   return {
     days, cur: totals(cur, curStart, end), prev: totals(prev, prevStart, curStart),
