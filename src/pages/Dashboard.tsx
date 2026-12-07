@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useApp } from '../lib/app-context'
 import { useI18n } from '../lib/i18n'
 import { compute } from '../lib/metrics'
-import { delta, int, money, shortDate } from '../lib/format'
+import { dayKey, delta, int, money, shortDate } from '../lib/format'
 import { neon } from '../lib/neon'
 import { Button, Card, CardTitle, Chip, Delta, Empty, Field, Input, Modal, PageHead, Segmented } from '../components/ui'
 import { Donut, LineChart, Progress } from '../components/charts'
@@ -101,7 +101,8 @@ export default function Dashboard() {
 function GoalModal({ onClose }: { onClose: () => void }) {
   const { data, reload, cur } = useApp()
   const { t, tv } = useI18n()
-  const month = new Date().toISOString().slice(0, 7) + '-01'
+  const now = new Date()
+  const month = dayKey(new Date(now.getFullYear(), now.getMonth(), 1))
   const g = data.goals.find((x) => x.month === month)
   const [rev, setRev] = useState(String(g?.revenue_target ?? ''))
   const [bud, setBud] = useState(String(g?.expense_budget ?? ''))

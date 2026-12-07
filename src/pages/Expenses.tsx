@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useApp } from '../lib/app-context'
-import { money, shortDay } from '../lib/format'
+import { dayKey, money, shortDay } from '../lib/format'
 import { useI18n } from '../lib/i18n'
 import { neon } from '../lib/neon'
 import type { Expense } from '../lib/types'
@@ -15,8 +15,10 @@ export default function Expenses() {
   const { t, tv } = useI18n()
   const [status, setStatus] = useState('all')
   const [edit, setEdit] = useState<Expense | 'new' | null>(null)
-  const monthStart = new Date().toISOString().slice(0, 7) + '-01'
-  const month = data.expenses.filter((e) => e.spent_on >= monthStart)
+  const now = new Date()
+  const monthStart = dayKey(new Date(now.getFullYear(), now.getMonth(), 1))
+  const todayKey = dayKey(now)
+  const month = data.expenses.filter((e) => e.spent_on >= monthStart && e.spent_on <= todayKey)
   const spent = month.reduce((s, e) => s + e.amount, 0)
   const budget = data.goals.find((g) => g.month === monthStart)?.expense_budget ?? 0
   const byCat = useMemo(() => { const m = new Map<string, number>(); for (const e of month) m.set(e.category ?? 'Other', (m.get(e.category ?? 'Other') ?? 0) + e.amount); return [...m].map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value) }, [month])
@@ -64,7 +66,7 @@ export default function Expenses() {
 function ExpenseModal({ expense, onClose }: { expense: Expense | null; onClose: () => void }) {
   const { data, reload, cur } = useApp()
   const { t, tv } = useI18n()
-  const [f, setF] = useState({ spent_on: expense?.spent_on ?? new Date().toISOString().slice(0, 10), vendor: expense?.vendor ?? '', category: expense?.category ?? 'Other', method: expense?.method ?? 'Card', amount: String(expense?.amount ?? ''), status: expense?.status ?? 'paid' })
+  const [f, setF] = useState({ spent_on: expense?.spent_on ?? dayKey(new Date()), vendor: expense?.vendor ?? '', category: expense?.category ?? 'Other', method: expense?.method ?? 'Card', amount: String(expense?.amount ?? ''), status: expense?.status ?? 'paid' })
   const [err, setErr] = useState('')
   const set = (k: string, v: string) => setF((s) => ({ ...s, [k]: v }))
   async function save() {

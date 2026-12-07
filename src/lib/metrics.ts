@@ -8,6 +8,7 @@ export type Totals = { revenue: number; orders: number; aov: number; expenses: n
 
 export function compute(data: AppData, days: number) {
   const today = sod(new Date())
+  const todayKey = dayKey(today)
   const curStart = addDays(today, -(days - 1))
   const prevStart = addDays(curStart, -days)
   const costOf = new Map(data.products.map((p) => [p.id, p.cost]))
@@ -32,6 +33,7 @@ export function compute(data: AppData, days: number) {
     for (const o of os) { const i = idx.get(dayKey(new Date(o.ordered_at))); if (i !== undefined) arr[i] += o.total }
     return arr
   }
+  // Use local calendar keys rather than UTC ISO timestamps to avoid day shifts in charts.
   const labels = Array.from({ length: days }, (_, i) => dayKey(addDays(curStart, i)))
 
   const group = (key: 'channel' | 'region' | 'device') => {
@@ -50,7 +52,8 @@ export function compute(data: AppData, days: number) {
   const nameOf = new Map(data.products.map((p) => [p.id, p.name]))
   const top = [...byProduct].map(([id, v]) => ({ id, name: nameOf.get(id) ?? null, ...v })).sort((a, b) => b.revenue - a.revenue)
 
-  const trafficIn = data.traffic.filter((t) => t.day >= dayKey(curStart) && t.day < dayKey(end))
+  // Exclude future-dated traffic rows from the selected period.
+  const trafficIn = data.traffic.filter((t) => t.day >= dayKey(curStart) && t.day <= todayKey)
   const funnel = {
     visitors: trafficIn.reduce((s, t) => s + t.visitors, 0),
     views: trafficIn.reduce((s, t) => s + t.product_views, 0),
@@ -60,7 +63,7 @@ export function compute(data: AppData, days: number) {
   }
   const monthKey = dayKey(new Date(today.getFullYear(), today.getMonth(), 1))
   const goal = data.goals.find((g) => g.month === monthKey)
-  const monthStart = new Date(today.getFullYear(), today.getMonth(), 1)\n  const monthRevenue = orders.filter((o) => inRange(o.ordered_at, monthStart, end)).reduce((s, o) => s + o.total, 0)
+  const monthRevenue = orders.filter((o) => new Date(o.ordered_at) >= new Date(today.getFullYear(), today.getMonth(), 1)).reduce((s, o) => s + o.total, 0)
 
   return {
     days, cur: totals(cur, curStart, end), prev: totals(prev, prevStart, curStart),
