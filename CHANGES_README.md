@@ -35,3 +35,10 @@ After publishing, add the published site URL as a trusted domain in Neon Auth (N
 - Apply this migration to the NUVORA Neon database after reviewing it. It is included in this repository but has **not** been applied to the live database.
 - Data loading now adds explicit `store_id` filters (and constrains order items to this store's order IDs); RLS remains the actual security boundary.
 - Date/month calculations use local calendar keys and exclude future-dated traffic/expenses from period summaries.
+
+
+## Same-store relational integrity (December 2026)
+- `db/003_enforce_same_store_references.sql` adds a `store_id` to `order_items`, backfills it from each parent order, and maintains it with a database trigger so existing browser inserts do not need to send it.
+- Replaces the customer, order-item/order, and order-item/product single-column foreign keys with composite foreign keys that require matching `store_id` values. Deleting a customer or product still nulls only the optional reference column; deleting an order still cascades its items.
+- The migration checks for existing cross-store or orphan references before changing constraints and aborts if any are found.
+- This migration is committed to the branch but has **not** been run against Neon. Review and test it on a disposable/test branch before applying it to the live database.
