@@ -8,6 +8,7 @@ export type Totals = { revenue: number; orders: number; aov: number; expenses: n
 
 export function compute(data: AppData, days: number) {
   const today = sod(new Date())
+  const todayKey = dayKey(today)
   const curStart = addDays(today, -(days - 1))
   const prevStart = addDays(curStart, -days)
   const costOf = new Map(data.products.map((p) => [p.id, p.cost]))
@@ -32,7 +33,8 @@ export function compute(data: AppData, days: number) {
     for (const o of os) { const i = idx.get(dayKey(new Date(o.ordered_at))); if (i !== undefined) arr[i] += o.total }
     return arr
   }
-  const labels = Array.from({ length: days }, (_, i) => addDays(curStart, i).toISOString())
+  // Use local calendar keys rather than UTC ISO timestamps to avoid day shifts in charts.
+  const labels = Array.from({ length: days }, (_, i) => dayKey(addDays(curStart, i)))
 
   const group = (key: 'channel' | 'region' | 'device') => {
     const m = new Map<string, number>()
@@ -50,7 +52,8 @@ export function compute(data: AppData, days: number) {
   const nameOf = new Map(data.products.map((p) => [p.id, p.name]))
   const top = [...byProduct].map(([id, v]) => ({ id, name: nameOf.get(id) ?? null, ...v })).sort((a, b) => b.revenue - a.revenue)
 
-  const trafficIn = data.traffic.filter((t) => t.day >= dayKey(curStart))
+  // Exclude future-dated traffic rows from the selected period.
+  const trafficIn = data.traffic.filter((t) => t.day >= dayKey(curStart) && t.day <= todayKey)
   const funnel = {
     visitors: trafficIn.reduce((s, t) => s + t.visitors, 0),
     views: trafficIn.reduce((s, t) => s + t.product_views, 0),
