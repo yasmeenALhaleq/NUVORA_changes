@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useApp } from '../lib/app-context'
-import { money, shortDay } from '../lib/format'
+import { dayKey, money, shortDay } from '../lib/format'
 import { useI18n } from '../lib/i18n'
 import { neon } from '../lib/neon'
 import type { Expense } from '../lib/types'
@@ -64,7 +64,7 @@ export default function Expenses() {
 function ExpenseModal({ expense, onClose }: { expense: Expense | null; onClose: () => void }) {
   const { data, reload, cur } = useApp()
   const { t, tv } = useI18n()
-  const [f, setF] = useState({ spent_on: expense?.spent_on ?? new Date().toISOString().slice(0, 10), vendor: expense?.vendor ?? '', category: expense?.category ?? 'Other', method: expense?.method ?? 'Card', amount: String(expense?.amount ?? ''), status: expense?.status ?? 'paid' })
+  const [f, setF] = useState({ spent_on: expense?.spent_on ?? dayKey(new Date()), vendor: expense?.vendor ?? '', category: expense?.category ?? 'Other', method: expense?.method ?? 'Card', amount: String(expense?.amount ?? ''), status: expense?.status ?? 'paid' })
   const [err, setErr] = useState('')
   const set = (k: string, v: string) => setF((s) => ({ ...s, [k]: v }))
   async function save() {
