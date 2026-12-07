@@ -15,8 +15,10 @@ export default function Expenses() {
   const { t, tv } = useI18n()
   const [status, setStatus] = useState('all')
   const [edit, setEdit] = useState<Expense | 'new' | null>(null)
-  const monthStart = new Date().toISOString().slice(0, 7) + '-01'
-  const month = data.expenses.filter((e) => e.spent_on >= monthStart)
+  const now = new Date()
+  const monthStart = dayKey(new Date(now.getFullYear(), now.getMonth(), 1))
+  const todayKey = dayKey(now)
+  const month = data.expenses.filter((e) => e.spent_on >= monthStart && e.spent_on <= todayKey)
   const spent = month.reduce((s, e) => s + e.amount, 0)
   const budget = data.goals.find((g) => g.month === monthStart)?.expense_budget ?? 0
   const byCat = useMemo(() => { const m = new Map<string, number>(); for (const e of month) m.set(e.category ?? 'Other', (m.get(e.category ?? 'Other') ?? 0) + e.amount); return [...m].map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value) }, [month])
