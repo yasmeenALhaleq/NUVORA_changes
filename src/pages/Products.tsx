@@ -10,7 +10,7 @@ import { Icon } from '../components/Icon'
 const blank = { name: '', sku: '', category: '', price: '', cost: '', stock: '', low_stock_threshold: '5', is_draft: false }
 
 export default function Products() {
-  const { data, reload, cur } = useApp()
+  const { data, reload, cur, requireAuth } = useApp()
   const { t } = useI18n()
   const [q, setQ] = useState('')
   const [cat, setCat] = useState('all')
@@ -19,13 +19,14 @@ export default function Products() {
   const rows = data.products.filter((p) => (cat === 'all' || p.category === cat) && (p.name + (p.sku ?? '')).toLowerCase().includes(q.toLowerCase()))
   const status = (p: Product) => p.is_draft ? <Chip>{t('Draft')}</Chip> : p.stock === 0 ? <Chip tone="bad">{t('Out of stock')}</Chip> : p.stock <= p.low_stock_threshold ? <Chip tone="warn">{t('Low stock')}</Chip> : <Chip tone="ok">{t('In stock')}</Chip>
   async function remove(p: Product) {
+    if (requireAuth()) return
     if (!confirm(t('Delete "{name}"? This can\'t be undone.', { name: p.name }))) return
     const { error } = await neon.from('products').delete().eq('id', p.id)
     if (error) alert(error.message); else await reload()
   }
   return (
     <>
-      <PageHead title={t('Products')} sub={t('{n} products', { n: data.products.length })} right={<Button variant="primary" icon="plus" onClick={() => setEdit('new')}>{t('Add product')}</Button>} />
+      <PageHead title={t('Products')} sub={t('{n} products', { n: data.products.length })} right={<Button variant="primary" icon="plus" onClick={() => { if (!requireAuth()) setEdit('new') }}>{t('Add product')}</Button>} />
       <Card className="!p-0 overflow-hidden">
         <div className="flex flex-wrap gap-3 border-b border-line p-4">
           <div className="relative min-w-[180px] flex-1"><Icon name="search" size={16} className="pointer-events-none absolute start-3 top-3 text-mute" /><Input className="!ps-9" placeholder={t('Search by name or SKU')} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('Search products')} /></div>
@@ -44,7 +45,7 @@ export default function Products() {
                     <td className="tnum px-4 py-3 text-end text-tx2">{p.price ? `${(((p.price - p.cost) / p.price) * 100).toFixed(0)}%` : '-'}</td>
                     <td className="tnum px-4 py-3 text-end">{p.stock}</td>
                     <td className="px-4 py-3">{status(p)}</td>
-                    <td className="px-4 py-3"><div className="flex justify-end"><IconButton icon="edit" label={t('Edit {name}', { name: p.name })} onClick={() => setEdit(p)} /><IconButton icon="trash" label={t('Delete {name}', { name: p.name })} onClick={() => remove(p)} /></div></td>
+                    <td className="px-4 py-3"><div className="flex justify-end"><IconButton icon="edit" label={t('Edit {name}', { name: p.name })} onClick={() => { if (!requireAuth()) setEdit(p) }} /><IconButton icon="trash" label={t('Delete {name}', { name: p.name })} onClick={() => remove(p)} /></div></td>
                   </tr>
                 ))}
               </tbody>

@@ -42,3 +42,10 @@ After publishing, add the published site URL as a trusted domain in Neon Auth (N
 - Replaces the customer, order-item/order, and order-item/product single-column foreign keys with composite foreign keys that require matching `store_id` values. Deleting a customer or product still nulls only the optional reference column; deleting an order still cascades its items.
 - The migration checks for existing cross-store or orphan references before changing constraints and aborts if any are found.
 - This migration is committed to the branch but has **not** been run against Neon. Review and test it on a disposable/test branch before applying it to the live database.
+
+## Update 4 — Guest browsing
+
+- Visitors who are not signed in now see the app with a built-in sample shop (`src/lib/guest.ts`, browser-only, never touches the database).
+- Any main action (add / edit / delete product or expense, set goal, load demo data) opens the sign-in screen over the page; "Keep browsing" closes it.
+- After signing in, the real shop loads and the sample data disappears.
+- Files: `src/App.tsx`, `src/lib/guest.ts`, `src/lib/app-context.tsx`, `src/components/{AuthScreen,Shell}.tsx`, `src/pages/{Dashboard,Products,Expenses}.tsx`, `src/lib/ar.ts`.

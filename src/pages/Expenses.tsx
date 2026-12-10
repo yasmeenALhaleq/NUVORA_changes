@@ -11,7 +11,7 @@ const CATS = ['Rent', 'Marketing', 'Supplies', 'Software', 'Shipping', 'Material
 const METHODS = ['Card', 'Bank transfer', 'Cash']
 
 export default function Expenses() {
-  const { data, reload, cur } = useApp()
+  const { data, reload, cur, requireAuth } = useApp()
   const { t, tv } = useI18n()
   const [status, setStatus] = useState('all')
   const [edit, setEdit] = useState<Expense | 'new' | null>(null)
@@ -25,13 +25,14 @@ export default function Expenses() {
   const rows = [...data.expenses].filter((e) => status === 'all' || e.status === status).sort((a, b) => b.spent_on.localeCompare(a.spent_on))
   const usage = budget ? (spent / budget) * 100 : 0
   async function remove(e: Expense) {
+    if (requireAuth()) return
     if (!confirm(t('Delete the {vendor} entry? This can\'t be undone.', { vendor: e.vendor ?? t('expense') }))) return
     const { error } = await neon.from('expenses').delete().eq('id', e.id)
     if (error) alert(error.message); else await reload()
   }
   return (
     <>
-      <PageHead title={t('Expenses')} sub={t('Track where your money goes')} right={<Button variant="primary" icon="plus" onClick={() => setEdit('new')}>{t('Add expense')}</Button>} />
+      <PageHead title={t('Expenses')} sub={t('Track where your money goes')} right={<Button variant="primary" icon="plus" onClick={() => { if (!requireAuth()) setEdit('new') }}>{t('Add expense')}</Button>} />
       <div className="mb-4 grid gap-4 lg:grid-cols-3">
         <Card>
           <CardTitle>{t('This month')}</CardTitle>
@@ -52,7 +53,7 @@ export default function Expenses() {
                   <td className="px-4 py-3 font-medium">{e.vendor ?? '-'}</td><td className="px-4 py-3 text-tx2">{tv(e.category)}</td><td className="px-4 py-3 text-tx2">{tv(e.method)}</td>
                   <td className="tnum px-4 py-3 text-end">{money(e.amount, cur)}</td>
                   <td className="px-4 py-3"><Chip tone={e.status === 'paid' ? 'ok' : 'warn'}>{e.status === 'paid' ? t('Paid') : t('Pending')}</Chip></td>
-                  <td className="px-4 py-3"><div className="flex justify-end"><IconButton icon="edit" label={t('Edit expense')} onClick={() => setEdit(e)} /><IconButton icon="trash" label={t('Delete expense')} onClick={() => remove(e)} /></div></td>
+                  <td className="px-4 py-3"><div className="flex justify-end"><IconButton icon="edit" label={t('Edit expense')} onClick={() => { if (!requireAuth()) setEdit(e) }} /><IconButton icon="trash" label={t('Delete expense')} onClick={() => remove(e)} /></div></td>
                 </tr>))}</tbody>
             </table>
           </div>

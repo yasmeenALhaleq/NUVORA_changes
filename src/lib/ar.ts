@@ -1,6 +1,10 @@
 // Arabic strings. Keys are the English UI text; {name} style placeholders are filled in at runtime.
 export const AR: Record<string, string> = {
   // Auth
+  'Keep browsing': 'متابعة التصفح',
+  'Sign in to add, edit or delete data in your own shop.': 'سجّل الدخول لتضيف أو تعدّل أو تحذف بيانات في متجرك.',
+  'Sample data': 'بيانات تجريبية',
+  'You are viewing a sample shop. Sign in to use your own data.': 'أنت تتصفح متجراً تجريبياً. سجّل الدخول لاستخدام بياناتك.',
   'Create your NUVORA account': 'أنشئ حسابك في NUVORA',
   'Welcome back to NUVORA': 'أهلاً بعودتك إلى NUVORA',
   "Your shop's numbers in one calm dashboard.": 'أرقام متجرك في لوحة واحدة هادئة.',

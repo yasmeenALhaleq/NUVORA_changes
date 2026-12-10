@@ -20,7 +20,7 @@ function Kpi({ label, value, d, invert }: { label: string; value: string; d: num
 }
 
 export default function Dashboard() {
-  const { data, reload, cur } = useApp()
+  const { data, reload, cur, requireAuth } = useApp()
   const { t, tv } = useI18n()
   const [days, setDays] = useState(30)
   const [goalOpen, setGoalOpen] = useState(false)
@@ -32,7 +32,7 @@ export default function Dashboard() {
     return (
       <>
         <PageHead title={t('Dashboard')} sub={t('Welcome to {name}', { name: data.store.name })} />
-        <Card><Empty title={t('No orders yet')} hint={t('Add your products and orders, or load a clearly labelled demo shop to see how NUVORA looks with real-feeling numbers.')} action={<Button variant="primary" onClick={async () => { await seedDemo(); await reload() }}>{t('Load demo data')}</Button>} /></Card>
+        <Card><Empty title={t('No orders yet')} hint={t('Add your products and orders, or load a clearly labelled demo shop to see how NUVORA looks with real-feeling numbers.')} action={<Button variant="primary" onClick={async () => { if (requireAuth()) return; await seedDemo(); await reload() }}>{t('Load demo data')}</Button>} /></Card>
       </>
     )
   }
@@ -61,7 +61,7 @@ export default function Dashboard() {
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <Card>
-          <CardTitle right={<Button className="!h-8 !px-3 text-xs" onClick={() => setGoalOpen(true)}>{goal ? t('Edit') : t('Set goal')}</Button>}>{t('Monthly goal')}</CardTitle>
+          <CardTitle right={<Button className="!h-8 !px-3 text-xs" onClick={() => { if (!requireAuth()) setGoalOpen(true) }}>{goal ? t('Edit') : t('Set goal')}</Button>}>{t('Monthly goal')}</CardTitle>
           {goal && goal.revenue_target > 0 ? (
             <div>
               <p className="tnum text-2xl font-semibold">{money(m.monthRevenue, cur, true)} <span className="text-sm font-normal text-tx2">{t('of {x}', { x: money(goal.revenue_target, cur, true) })}</span></p>

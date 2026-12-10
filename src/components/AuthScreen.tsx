@@ -10,8 +10,9 @@ type Mode = 'signin' | 'signup' | 'forgot' | 'sent' | 'reset' | 'badlink'
 // Where the emailed reset link brings the person back to: this same page, with ?reset=1&token=... added by the auth service.
 const resetRedirect = () => `${location.origin}${location.pathname}?reset=1`
 
-export function AuthScreen({ onDone, resetToken, resetFailed, onResetFinished }: {
+export function AuthScreen({ onDone, onClose, resetToken, resetFailed, onResetFinished }: {
   onDone: () => void
+  onClose?: () => void           // set when shown over the guest view: lets the person go back to browsing
   resetToken?: string | null     // present when the person arrived from a reset-password email
   resetFailed?: boolean          // the link was invalid or expired
   onResetFinished?: () => void   // clears the token from the address bar
@@ -74,11 +75,13 @@ export function AuthScreen({ onDone, resetToken, resetFailed, onResetFinished }:
   return (
     <div className="relative grid min-h-screen place-items-center bg-bg px-4">
       <LangSwitch className="absolute end-3 top-3" />
+      {onClose && <Button className="absolute start-3 top-3" onClick={onClose}>{t('Keep browsing')}</Button>}
       <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center gap-3 text-center">
           <Logo size={56} />
           <h1 className="text-2xl font-semibold tracking-tight">{t(title)}</h1>
           {sub && <p className="text-sm text-tx2">{t(sub)}</p>}
+          {onClose && (mode === 'signin' || mode === 'signup') && <p className="text-sm text-tx2">{t('Sign in to add, edit or delete data in your own shop.')}</p>}
         </div>
 
         {mode === 'sent' ? (

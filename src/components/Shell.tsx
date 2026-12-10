@@ -6,7 +6,7 @@ import { useTheme } from '../lib/theme'
 import { useI18n } from '../lib/i18n'
 import { clock } from '../lib/format'
 import { LangSwitch } from './LangSwitch'
-import { IconButton } from './ui'
+import { Button, IconButton } from './ui'
 
 const NAV: { id: Route; label: string; icon: string }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: 'dashboard' },
@@ -15,8 +15,8 @@ const NAV: { id: Route; label: string; icon: string }[] = [
   { id: 'expenses', label: 'Expenses', icon: 'expenses' },
 ]
 
-export function Shell({ route, go, email, storeName, isDemo, syncedAt, onSignOut, onSeed, onClear, busy, children }: {
-  route: Route; go: (r: Route) => void; email: string; storeName: string; isDemo: boolean; syncedAt: Date | null
+export function Shell({ route, go, email, storeName, isDemo, guest, onSignIn, syncedAt, onSignOut, onSeed, onClear, busy, children }: {
+  route: Route; go: (r: Route) => void; email: string; storeName: string; isDemo: boolean; guest: boolean; onSignIn: () => void; syncedAt: Date | null
   onSignOut: () => void; onSeed: () => void; onClear: () => void; busy: boolean; children: ReactNode
 }) {
   const { mode, toggle } = useTheme()
@@ -37,7 +37,7 @@ export function Shell({ route, go, email, storeName, isDemo, syncedAt, onSignOut
         </nav>
         <div className="mt-auto hidden rounded-xl border border-line bg-card p-3 lg:block">
           <p className="truncate text-sm font-medium">{storeName}</p>
-          <p className="truncate text-xs text-mute">{email}</p>
+          {guest ? <Button variant="primary" className="mt-2 w-full" onClick={onSignIn}>{t('Sign in')}</Button> : <p className="truncate text-xs text-mute">{email}</p>}
         </div>
       </aside>
 
@@ -46,13 +46,13 @@ export function Shell({ route, go, email, storeName, isDemo, syncedAt, onSignOut
           <div className="flex items-center gap-3 md:hidden"><Logo size={32} /><span className="font-semibold tracking-wide">NUVORA</span></div>
           <div className="hidden items-center gap-2 text-xs text-tx2 md:flex" role="status">
             <i className={`h-2 w-2 rounded-full ${busy ? 'bg-warn' : 'bg-ok'}`} />{busy ? t('Syncing…') : t('Synced {time}', { time })}
-            {isDemo && <span className="ms-2 rounded-full bg-soft px-2 py-0.5 font-medium text-lav">{t('Demo data')}</span>}
+            {isDemo && <span className="ms-2 rounded-full bg-soft px-2 py-0.5 font-medium text-lav">{guest ? t('Sample data') : t('Demo data')}</span>}
           </div>
           <div className="relative flex items-center gap-1">
             <LangSwitch />
             <IconButton icon={mode === 'dark' ? 'sun' : 'moon'} label={mode === 'dark' ? t('Switch to light mode') : t('Switch to dark mode')} onClick={toggle} />
-            <button onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-label={t('Account menu')} className="grid h-9 w-9 place-items-center rounded-full bg-soft text-sm font-semibold text-lav">{(email[0] ?? 'N').toUpperCase()}</button>
-            {menu && (
+            {guest ? <Button variant="primary" className="!h-9 !px-4" onClick={onSignIn}>{t('Sign in')}</Button> : <button onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-label={t('Account menu')} className="grid h-9 w-9 place-items-center rounded-full bg-soft text-sm font-semibold text-lav">{(email[0] ?? 'N').toUpperCase()}</button>}
+            {!guest && menu && (
               <div className="absolute end-0 top-12 w-64 rounded-xl border border-line bg-card p-2 shadow-xl" onMouseLeave={() => setMenu(false)}>
                 <p className="truncate px-3 py-2 text-xs text-mute">{email}</p>
                 {!isDemo && <button className="w-full rounded-lg px-3 py-2 text-start text-sm hover:bg-elev" onClick={() => { setMenu(false); onSeed() }}>{t('Load demo data')}</button>}
@@ -62,6 +62,7 @@ export function Shell({ route, go, email, storeName, isDemo, syncedAt, onSignOut
             )}
           </div>
         </header>
+        {guest && <div className="border-b border-line bg-soft px-4 py-2 text-center text-xs text-lav md:px-8" role="status">{t('You are viewing a sample shop. Sign in to use your own data.')}</div>}
         <main className="mx-auto max-w-[1280px] px-4 pb-28 pt-6 md:px-8 md:pb-12">{children}</main>
       </div>
 
